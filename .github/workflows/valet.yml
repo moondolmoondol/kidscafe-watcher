@@ -1,0 +1,26 @@
+name: 발렛 예약 감시
+
+on:
+  push:
+    paths: [valet_monitor.py, .github/workflows/valet.yml]
+  schedule:
+    - cron: "*/5 * * * *"   # 앞 작업이 끝나면 이어받기 위한 용도
+  workflow_dispatch: {}
+
+concurrency:
+  group: valet-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: 30초 간격 감시
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MAX_SECONDS: "20700"
+          START_NOTICE: ${{ github.event_name == 'push' && '1' || '0' }}
+        run: python3 valet_monitor.py
